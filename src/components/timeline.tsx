@@ -8,13 +8,13 @@ export default function TimeLine({ year }: { year: number }) {
   const prevEvent = timeline[currentEventIndex - 1];
 
   return (
-    <header className="flex gap-2 flex-col justify-center p-10 w-full absolute">
+    <div className="flex gap-2 flex-col justify-center px-10">
       <span className="text-center">Pre Historia (Neolítico)</span>
       <div className="flex justify-between">
         <Link href={`/${prevEvent}`}>prev</Link>
         <span className="">{getFormattedYear(year)}</span>
         <Link href={`/${nextEvent}`}>post</Link>
       </div>
-    </header>
+    </div>
   );
 }

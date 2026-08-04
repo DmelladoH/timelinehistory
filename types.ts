@@ -1,4 +1,4 @@
-export interface Events {
+export interface Event {
   id: `${string}-${string}-${string}-${string}-${string}`;
   year: number;
   title: string;

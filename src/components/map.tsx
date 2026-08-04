@@ -4,26 +4,27 @@ import {
   Geography,
   Marker,
 } from "react-simple-maps";
-import { PreHistoryEvents } from "../content/events";
-import { ROMAN_EMPIRE_117CE } from "../content/zonas";
-import type { Zone } from "@/types";
-import { useMemo } from "react";
+import type { Event, Zone } from "@/types";
 
 const WORLD_TOPO_JSON =
   "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json";
 
-export default function Map({ year }: { year: number }) {
-  const visibleEvents = PreHistoryEvents.get(year);
-  const activeZones = useMemo(() => {
-    const ZONES: Zone[] = [ROMAN_EMPIRE_117CE];
-    return ZONES.filter((z) => year >= z.startYear && year <= z.endYear);
-  }, [year]);
-
+export default function Map({
+  activeZones,
+  visibleEvents,
+  activeEvent,
+  changeActiveEvent,
+}: {
+  activeZones: Zone[];
+  visibleEvents: Event[] | undefined;
+  activeEvent: Event;
+  changeActiveEvent: (event: Event) => void;
+}) {
   return (
-    <div className="max-w-screen">
+    <div className="max-w-screen flex-1 absolute w-full">
       <ComposableMap
         projection="geoEqualEarth"
-        style={{ width: "100%", height: "100%" }}
+        className="w-full h-full relative top-[-60px]"
       >
         <Geographies geography={WORLD_TOPO_JSON}>
           {({ geographies }) => (
@@ -102,19 +103,26 @@ export default function Map({ year }: { year: number }) {
         ))}
         {/* Event markers for the selected year */}
         {visibleEvents &&
-          visibleEvents.map((e) => (
-            <Marker key={e.id} coordinates={e.coordinates.reverse()}>
-              {/* <foreignObject width={180} height={120}>
-                <div className="rounded-xl border shadow-md bg-white p-2 w-44">
-                  <h3 className="text-xs font-semibold mb-1">{e.title}</h3>
-                  {e.description && (
-                    <p className="text-3xs text-neutral-600">{e.description}</p>
-                  )}
-                </div>
-              </foreignObject> */}
-              <circle r={5} fill="#ef4444" stroke="#7f1d1d" strokeWidth={1} />
-            </Marker>
-          ))}
+          visibleEvents.map((e) => {
+            const isActive = activeEvent.id === e.id;
+            const eventClassNames = `hover:scale-150`;
+
+            return (
+              <Marker
+                key={e.id}
+                coordinates={e.coordinates.reverse()}
+                onClick={() => changeActiveEvent(e)}
+              >
+                <circle
+                  r={5}
+                  fill={isActive ? "#3b82f6" : "#ef4444"} // blue for active, red otherwise
+                  stroke={isActive ? "#1e40af" : "#7f1d1d"} // darker blue for active, dark red otherwise
+                  strokeWidth={1}
+                  className={eventClassNames}
+                />
+              </Marker>
+            );
+          })}
       </ComposableMap>
     </div>
   );
